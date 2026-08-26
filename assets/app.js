@@ -1,5 +1,5 @@
 import { VOICES, findVoice } from "./voices.js";
-import { buildScript, resolveDialogueVoice, synthesizeScript } from "./tts.js";
+import { buildScript, resolveDialogueVoice, synthesizeScript, setProxyUrl, getProxyUrl } from "./tts.js";
 import { restorePunctuation, groupWordsIntoCues } from "./captions.js";
 import { renderVideo, createBackground } from "./render.js";
 
@@ -88,6 +88,13 @@ async function create() {
     alert("Write a story first.");
     return;
   }
+  const proxy = $("ttsServer").value.trim();
+  if (!proxy) {
+    alert("Enter your TTS server URL (the Node backend that proxies Edge TTS). See the note under the field.");
+    $("ttsServer").focus();
+    return;
+  }
+  setProxyUrl(proxy);
   $("createBtn").disabled = true;
   $("stopBtn").disabled = false;
   cancel.cancelled = false;
@@ -141,6 +148,7 @@ async function create() {
 }
 
 function init() {
+  $("ttsServer").value = getProxyUrl();
   fillVoices($("voiceNarrator"), "en-US-AriaNeural");
   fillVoices($("voiceDialogue"), "en-US-GuyNeural");
 
