@@ -1,7 +1,7 @@
 export const MP3_BYTES_PER_SEC = 6000;
 export const PAUSES = { comma: 220, sentence: 420, paragraph: 600, dialogue: 200 };
 
-let PROXY = typeof localStorage !== "undefined" ? localStorage.getItem("ttsProxy") || "" : "";
+let PROXY = typeof localStorage !== "undefined" ? localStorage.getItem("ttsProxy") || "http://localhost:3000" : "http://localhost:3000";
 
 export function setProxyUrl(u) {
   PROXY = (u || "").replace(/\/+$/, "");
