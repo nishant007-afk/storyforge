@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>StoryForge — AI Story Video Studio</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>StoryForge</h1>
+      <p>Turn a story into a narrated, captioned 9:16 video — fully in your browser.</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <label class="field">
+          <span>Sample story</span>
+          <select id="sampleSelect"></select>
+        </label>
+
+        <label class="field">
+          <span>Story</span>
+          <textarea id="story" rows="8" placeholder="Write your story here. Put spoken dialogue in &quot;quotes&quot; to give it a second voice."></textarea>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>Narrator voice</span>
+            <select id="voiceNarrator"></select>
+          </label>
+          <label class="field">
+            <span>Dialogue voice</span>
+            <select id="dialogueMode">
+              <option value="none">None (single voice)</option>
+              <option value="auto" selected>Auto (opposite gender)</option>
+              <option value="same">Same voice, styled</option>
+              <option value="custom">Custom voice…</option>
+            </select>
+          </label>
+        </div>
+        <select id="voiceDialogue" style="display:none; margin-top:-8px;"></select>
+
+        <div class="row">
+          <label class="field">
+            <span>Caption style</span>
+            <select id="captionStyle">
+              <option value="classic">Classic (white)</option>
+              <option value="yellow">Yellow Pop</option>
+              <option value="boxed">Boxed</option>
+              <option value="karaoke">Karaoke</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Speed <em id="speedVal">0%</em></span>
+            <input id="speed" type="range" min="-50" max="50" value="0" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Background theme</span>
+          <select id="bgTheme">
+            <option value="nebula">Nebula</option>
+            <option value="sunset">Sunset</option>
+            <option value="ocean">Ocean</option>
+            <option value="forest">Forest</option>
+            <option value="cyberpunk">Cyberpunk</option>
+            <option value="noir">Noir</option>
+            <option value="paper">Paper</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Upload your own clip (gameplay, etc.)</span>
+          <input id="bgFile" type="file" accept="video/*" />
+        </label>
+
+        <label class="field">
+          <span>…or use a video URL</span>
+          <input id="bgUrl" type="url" placeholder="https://example.com/clip.mp4" />
+        </label>
+
+        <label class="check">
+          <input id="uppercase" type="checkbox" /> Uppercase captions
+        </label>
+
+        <div class="actions">
+          <button id="createBtn" class="primary">Create video</button>
+          <button id="stopBtn" disabled>Stop</button>
+        </div>
+
+        <p id="progress" class="progress">Ready.</p>
+      </section>
+
+      <section class="preview">
+        <video id="video" controls playsinline style="display:none"></video>
+        <a id="downloadLink" class="download" style="display:none"></a>
+        <p class="hint">Tip: quotes in your story become dialogue spoken by the second voice. Pauses are added after commas, sentences, and paragraphs.</p>
+      </section>
+    </main>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>
