@@ -88,16 +88,7 @@ async function create() {
     alert("Write a story first.");
     return;
   }
-  const proxy = $("ttsServer").value.trim();
-  if (!proxy) {
-    alert("Enter your TTS server URL (the Node backend that proxies Edge TTS). See the note under the field.");
-    $("ttsServer").focus();
-    return;
-  }
-  setProxyUrl(proxy);
-  $("createBtn").disabled = true;
-  $("stopBtn").disabled = false;
-  cancel.cancelled = false;
+  $("createBtn").disabled = true; $("createBtn").textContent = "Creating…"; $("progress").textContent = "Connecting to TTS server…";
   try {
     const narrator = $("voiceNarrator").value;
     const mode = $("dialogueMode").value;
@@ -116,8 +107,19 @@ async function create() {
 
     setProgress("Preparing background…");
     let bg = buildBackground();
-    try {
-      if (bg.prepare) await bg.prepare();
+    try { if (bg.prepare) await bg.prepare(); } catch (e) { setProgress("Background issue: " + e.message + "; using generated backdrop."); bg = createBackground({theme: $("bgTheme").value}); if (bg.prepare) await bg.prepare(); }
+
+    setProgress("Rendering video… (this can take up to a minute)");
+    const blob = await renderVideo({ audioParts, pauses, words, cues, styleKey: $("captionStyle").value, uppercase: $("uppercase").checked, background: bg, onProgress: setProgress, cancel });
+    $("progress").textContent = "Done!";
+    showVideo(blob);
+    $("createBtn").disabled = false; $("createBtn").textContent = "Create video";
+  } catch (err) {
+    $("progress").textContent = "Error: " + (err.message || err);
+    $("createBtn").disabled = false; $("createBtn").textContent = "Create video";
+    alert("Failed to create video: " + (err.message || err));
+  }
+}
     } catch (e) {
       setProgress("Background issue: " + e.message + " Falling back to a generated backdrop.");
       bg = createBackground({ theme: $("bgTheme").value });
