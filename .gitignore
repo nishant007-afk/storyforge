@@ -1,0 +1,7 @@
+node_modules/
+server/
+public/
+*.log
+server-err.log
+server.log
+_test.mjs
