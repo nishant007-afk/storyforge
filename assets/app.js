@@ -1,5 +1,5 @@
 import { VOICES, findVoice } from "./voices.js";
-import { buildScript, resolveDialogueVoice, synthesizeScript, setProxyUrl, getProxyUrl } from "./tts.js";
+import { buildScript, resolveDialogueVoice, synthesizeScript } from "./tts.js";
 import { restorePunctuation, groupWordsIntoCues } from "./captions.js";
 import { renderVideo, createBackground } from "./render.js";
 
@@ -148,7 +148,6 @@ async function create() {
 }
 
 function init() {
-  $("ttsServer").value = getProxyUrl();
   fillVoices($("voiceNarrator"), "en-US-AriaNeural");
   fillVoices($("voiceDialogue"), "en-US-GuyNeural");
 

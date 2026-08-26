@@ -1,12 +1,10 @@
 export const MP3_BYTES_PER_SEC = 6000;
 export const PAUSES = { comma: 220, sentence: 420, paragraph: 600, dialogue: 200 };
 
-let PROXY = typeof localStorage !== "undefined" ? localStorage.getItem("ttsProxy") || "http://localhost:3000" : "http://localhost:3000";
+// TTS proxy URL — hardcoded to work with the included Node server.
+let PROXY = "http://localhost:3000";
 
-export function setProxyUrl(u) {
-  PROXY = (u || "").replace(/\/+$/, "");
-  if (typeof localStorage !== "undefined") localStorage.setItem("ttsProxy", PROXY);
-}
+export function setProxyUrl() {} // no‑op (kept for compatibility)
 export function getProxyUrl() {
   return PROXY;
 }
