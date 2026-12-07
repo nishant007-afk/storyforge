@@ -128,7 +128,7 @@ html, body {
 .group {
   border: 0;
   margin: 0;
-  padding: 16px 22px 18px;
+  padding: 12px 22px 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -143,11 +143,11 @@ html, body {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--text);
-  /* Tight heading: number + label only. The -8px bottom margin pulls the
-     first control up so the measured heading-to-control gap is ~8px
-     (was ~16px), without tightening spacing elsewhere. */
+  /* Tight heading: number + label only. The -12px bottom margin cancels the
+     group gap below the heading, so controls sit ~4px under the label
+     (measured); spacing elsewhere is unchanged. */
   padding: 0;
-  margin: 0 0 -8px;
+  margin: 0 0 -12px;
 }
 .step-number {
   font-family: var(--mono);
