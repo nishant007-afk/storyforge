@@ -1,42 +1,42 @@
-import { VOICES, findVoice } from "./voices.js";
+import { VOICES } from "./voices.js";
 import { buildScript, resolveDialogueVoice, synthesizeScript } from "./tts.js";
 import { restorePunctuation, groupWordsIntoCues } from "./captions.js";
 import { renderVideo, createBackground } from "./render.js";
 
 const SAMPLES = [
   {
-    name: "Pick a sample story…",
-    text: ""
-  },
-  {
-    name: "Sci-fi (multi-voice)",
+    name: "Sci-fi",
     text:
-      "The city slept under a violet sky.\n\n\"Who is there?\" whispered the stranger.\n\n\"No one you remember,\" came the reply.\n\nDust covered everything, except one chair. The machine had been waiting for centuries."
+      "The city slept under a violet sky.\n\n\"Who is there?\" whispered the stranger.\n\n\"No one you remember,\" came the reply.\n\nDust covered everything, except one chair. The machine had been waiting for centuries.",
   },
   {
     name: "Horror",
     text:
-      "The lights flickered, then died.\n\nSomething moved in the hallway.\n\n\"Run,\" she whispered.\n\nBut the door was already locked. The whispering grew louder, closer, until it was inside the room."
+      "The lights flickered, then died.\n\nSomething moved in the hallway.\n\n\"Run,\" she whispered.\n\nBut the door was already locked. The whispering grew louder, closer, until it was inside the room.",
   },
   {
     name: "Motivation",
     text:
-      "Every master was once a disaster.\n\nYou do not need to be great to start, but you must start to be great.\n\nShow up, do the work, and let time do the rest. Your future self is watching."
+      "Every master was once a disaster.\n\nYou do not need to be great to start, but you must start to be great.\n\nShow up, do the work, and let time do the rest. Your future self is watching.",
   },
   {
     name: "Bedtime",
     text:
-      "The little fox walked through the snow.\n\n\"Are you cold?\" asked the moon.\n\n\"A little,\" said the fox, \"but the stars keep me warm.\"\n\nAnd so he slept, beneath a sky full of light."
+      "The little fox walked through the snow.\n\n\"Are you cold?\" asked the moon.\n\n\"A little,\" said the fox, \"but the stars keep me warm.\"\n\nAnd so he slept, beneath a sky full of light.",
   },
   {
     name: "Adventure",
     text:
-      "They reached the edge of the map.\n\n\"What's out there?\" he asked.\n\n\"Nothing,\" the old sailor said, \"and everything.\"\n\nSo they sailed, past the last known star, into the unknown."
-  }
+      "They reached the edge of the map.\n\n\"What's out there?\" he asked.\n\n\"Nothing,\" the old sailor said, \"and everything.\"\n\nSo they sailed, past the last known star, into the unknown.",
+  },
 ];
 
+const STEP_ORDER = ["script", "voice", "background", "render", "done"];
 const $ = (id) => document.getElementById(id);
-const cancel = { cancelled: false };
+
+let selectedCaptionStyle = "classic";
+let selectedTheme = "nebula";
+let currentCancel = { cancelled: false };
 
 function fillVoices(sel, selected) {
   const byLocale = {};
@@ -55,97 +55,138 @@ function fillVoices(sel, selected) {
   }
 }
 
-function setProgress(msg) {
+function setProgress(msg, step) {
   $("progress").textContent = msg;
+  if (!step) return;
+  const idx = STEP_ORDER.indexOf(step);
+  document.querySelectorAll("#pipeline li").forEach((li) => {
+    const i = STEP_ORDER.indexOf(li.dataset.step);
+    li.classList.toggle("is-done", i < idx || step === "done");
+    li.classList.toggle("is-active", i === idx && step !== "done");
+  });
+  $("progressBar").style.width = step === "done" ? "100%" : `${Math.round(((idx + 1) / STEP_ORDER.length) * 100)}%`;
+}
+
+function showError(msg) {
+  const box = $("errorBox");
+  if (!msg) {
+    box.hidden = true;
+    box.textContent = "";
+    return;
+  }
+  box.hidden = false;
+  box.textContent = msg;
+}
+
+function updateStoryMeta() {
+  const text = $("story").value.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  $("wordCount").textContent = `${words} word${words === 1 ? "" : "s"}`;
+  $("readTime").textContent = words ? `\u2248${Math.max(1, Math.round((words / 150) * 60))}s spoken` : "";
 }
 
 function buildBackground() {
-  if ($("bgFile").files && $("bgFile").files[0]) {
-    return createBackground({ type: "video", url: URL.createObjectURL($("bgFile").files[0]), isBlob: true });
+  const file = $("bgFile").files && $("bgFile").files[0];
+  if (file) {
+    return createBackground({ type: "video", url: URL.createObjectURL(file), isBlob: true });
   }
   const u = $("bgUrl").value.trim();
   if (u) return createBackground({ type: "video", url: u, isBlob: false });
-  return createBackground({ theme: $("bgTheme").value });
+  return createBackground({ theme: selectedTheme });
 }
 
 function showVideo(blob) {
   const url = URL.createObjectURL(blob);
   const video = $("video");
   video.src = url;
-  video.style.display = "block";
+  video.hidden = false;
+  $("emptyState").hidden = true;
   video.play().catch(() => {});
   const ext = blob.type.includes("mp4") ? "mp4" : "webm";
   const link = $("downloadLink");
   link.href = url;
   link.download = "story." + ext;
-  link.style.display = "inline-block";
-  link.textContent = "Download " + ext.toUpperCase();
+  link.hidden = false;
+  link.textContent = `Download ${ext.toUpperCase()}`;
+  const mb = (blob.size / 1048576).toFixed(1);
+  $("fileMeta").textContent = `${ext.toUpperCase()} \u00b7 ${mb} MB`;
 }
 
 async function create() {
   const text = $("story").value.trim();
   if (!text) {
-    alert("Write a story first.");
+    showError("Write a story first \u2014 or pick a sample above to get started.");
+    $("story").focus();
     return;
   }
-  $("createBtn").disabled = true; $("createBtn").textContent = "Creating…"; $("progress").textContent = "Connecting to TTS server…";
+  showError("");
+  currentCancel = { cancelled: false };
+  const createBtn = $("createBtn");
+  const stopBtn = $("stopBtn");
+  createBtn.disabled = true;
+  stopBtn.disabled = false;
+  $("renderState").hidden = false;
   try {
     const narrator = $("voiceNarrator").value;
     const mode = $("dialogueMode").value;
-    const dOpt = mode === "custom" ? $("voiceDialogue").value : mode;
-    const dialogue = resolveDialogueVoice(dOpt, narrator, VOICES);
+    const dialogueOption = mode === "custom" ? $("voiceDialogue").value : mode;
+    const dialogue = resolveDialogueVoice(dialogueOption, narrator, VOICES);
     const rate = parseInt($("speed").value, 10) || 0;
 
-    setProgress("Building script…");
+    setProgress("Building your script\u2026", "script");
     const segments = buildScript(text, narrator, dialogue, rate);
+    if (!segments.length) throw new Error("That story has no speakable text. Try adding some words.");
 
-    setProgress(`Synthesizing speech… (${segments.length} parts)`);
+    setProgress("Synthesising speech in your browser\u2026", "voice");
     const { audioParts, pauses, words } = await synthesizeScript(segments);
+    if (currentCancel.cancelled) throw new Error("cancelled");
 
     const restored = restorePunctuation(words, text);
     const cues = groupWordsIntoCues(restored);
 
-    setProgress("Preparing background…");
+    setProgress("Preparing the background\u2026", "background");
     let bg = buildBackground();
-    try { if (bg.prepare) await bg.prepare(); } catch (e) { setProgress("Background issue: " + e.message + "; using generated backdrop."); bg = createBackground({theme: $("bgTheme").value}); if (bg.prepare) await bg.prepare(); }
-
-    setProgress("Rendering video… (this can take up to a minute)");
-    const blob = await renderVideo({ audioParts, pauses, words, cues, styleKey: $("captionStyle").value, uppercase: $("uppercase").checked, background: bg, onProgress: setProgress, cancel });
-    $("progress").textContent = "Done!";
-    showVideo(blob);
-    $("createBtn").disabled = false; $("createBtn").textContent = "Create video";
-  } catch (err) {
-    $("progress").textContent = "Error: " + (err.message || err);
-    $("createBtn").disabled = false; $("createBtn").textContent = "Create video";
-    alert("Failed to create video: " + (err.message || err));
-  }
-}
+    try {
+      if (bg.prepare) await bg.prepare();
     } catch (e) {
-      setProgress("Background issue: " + e.message + " Falling back to a generated backdrop.");
-      bg = createBackground({ theme: $("bgTheme").value });
+      setProgress("That background could not load \u2014 using a generated backdrop instead.", "background");
+      bg = createBackground({ theme: selectedTheme });
       if (bg.prepare) await bg.prepare();
     }
 
-    setProgress("Rendering video… (this can take up to a minute)");
+    setProgress("Rendering your video\u2026 (this can take up to a minute)", "render");
     const blob = await renderVideo({
       audioParts,
       pauses,
       words,
       cues,
-      styleKey: $("captionStyle").value,
+      styleKey: selectedCaptionStyle,
       uppercase: $("uppercase").checked,
       background: bg,
-      onProgress: setProgress,
-      cancel
+      onProgress: (msg) => {
+        if (!currentCancel.cancelled) setProgress(msg, "render");
+      },
+      cancel: currentCancel,
     });
+
     showVideo(blob);
-    setProgress("Done! Preview below — download to save.");
+    setProgress("Done! Preview your video on the right, or download it to post.", "done");
   } catch (err) {
-    if (err && err.message === "cancelled") setProgress("Cancelled.");
-    else setProgress("Error: " + (err ? err.message : err));
+    if (err && err.message === "cancelled") {
+      setProgress("Cancelled. Your story and settings are still here when you are ready.", "script");
+      $("progressBar").style.width = "0%";
+      document.querySelectorAll("#pipeline li").forEach((li) => li.classList.remove("is-active", "is-done"));
+    } else {
+      const msg = err && err.message ? err.message : String(err);
+      setProgress("Something went wrong \u2014 see below.", "script");
+      showError(
+        `${msg} If speech synthesis failed, your network or browser may be blocking the in-browser voice service \u2014 check your connection and try again.`
+      );
+    }
   } finally {
-    $("createBtn").disabled = false;
-    $("stopBtn").disabled = true;
+    createBtn.disabled = false;
+    stopBtn.disabled = true;
+    $("renderState").hidden = true;
   }
 }
 
@@ -153,30 +194,106 @@ function init() {
   fillVoices($("voiceNarrator"), "en-US-AriaNeural");
   fillVoices($("voiceDialogue"), "en-US-GuyNeural");
 
-  const sampleSel = $("sampleSelect");
+  // Sample story chips
+  const chipWrap = $("sampleChips");
   for (const s of SAMPLES) {
-    const o = document.createElement("option");
-    o.value = s.name;
-    o.textContent = s.name;
-    sampleSel.appendChild(o);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = s.name;
+    b.addEventListener("click", () => {
+      $("story").value = s.text;
+      chipWrap.querySelectorAll(".chip").forEach((c) => c.classList.remove("is-selected"));
+      b.classList.add("is-selected");
+      updateStoryMeta();
+      showError("");
+    });
+    chipWrap.appendChild(b);
   }
-  sampleSel.addEventListener("change", () => {
-    const s = SAMPLES.find((x) => x.name === sampleSel.value);
-    if (s) $("story").value = s.text;
+
+  $("story").addEventListener("input", () => {
+    updateStoryMeta();
+    chipWrap.querySelectorAll(".chip").forEach((c) => c.classList.remove("is-selected"));
+  });
+  $("story").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      create();
+    }
   });
 
   $("dialogueMode").addEventListener("change", () => {
-    $("voiceDialogue").style.display = $("dialogueMode").value === "custom" ? "block" : "none";
+    $("voiceDialogueWrap").hidden = $("dialogueMode").value !== "custom";
   });
 
   $("speed").addEventListener("input", () => {
     $("speedVal").textContent = $("speed").value + "%";
   });
 
+  // Caption style chips
+  $("captionStyles").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-style]");
+    if (!btn) return;
+    selectedCaptionStyle = btn.dataset.style;
+    document.querySelectorAll("#captionStyles .style-chip").forEach((c) => {
+      const on = c === btn;
+      c.classList.toggle("is-selected", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+  });
+
+  // Background theme swatches
+  $("bgThemes").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-theme]");
+    if (!btn) return;
+    selectedTheme = btn.dataset.theme;
+    document.querySelectorAll("#bgThemes .theme-chip").forEach((c) => {
+      const on = c === btn;
+      c.classList.toggle("is-selected", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    $("bgFile").value = "";
+    $("bgFileName").textContent = "Gameplay or any video \u2014 it fills the 9:16 frame";
+    $("bgUrl").value = "";
+  });
+
+  // Custom background file
+  const dropzone = $("dropzone");
+  $("bgFile").addEventListener("change", () => {
+    const f = $("bgFile").files && $("bgFile").files[0];
+    $("bgFileName").textContent = f ? f.name : "Gameplay or any video \u2014 it fills the 9:16 frame";
+    if (f) $("bgUrl").value = "";
+  });
+  for (const evt of ["dragover", "dragenter"]) {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.add("is-dragover");
+    });
+  }
+  for (const evt of ["dragleave", "drop"]) {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("is-dragover");
+    });
+  }
+  dropzone.addEventListener("drop", (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && f.type.startsWith("video")) {
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      $("bgFile").files = dt.files;
+      $("bgFile").dispatchEvent(new Event("change"));
+    }
+  });
+
   $("createBtn").addEventListener("click", create);
   $("stopBtn").addEventListener("click", () => {
-    cancel.cancelled = true;
+    currentCancel.cancelled = true;
+    setProgress("Cancelling\u2026");
   });
+
+  updateStoryMeta();
+  document.body.dataset.ready = "true";
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

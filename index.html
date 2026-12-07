@@ -2,102 +2,165 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="StoryForge turns a story into a narrated, captioned 9:16 video — fully in your browser. No uploads, no sign-up." />
     <title>StoryForge — AI Story Video Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236c8cff'/%3E%3Cpath d='M8 5.5v13l11-6.5z' fill='white'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="assets/style.css" />
   </head>
   <body>
     <header class="topbar">
-      <h1>StoryForge</h1>
-      <p>Turn a story into a narrated, captioned 9:16 video — fully in your browser.</p>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <h1>StoryForge</h1>
+          <p>Turn a story into a narrated, captioned 9:16 video — fully in your browser.</p>
+        </div>
+      </div>
+      <p class="topbar-badge">In-browser &middot; No sign-up &middot; Your story never leaves this tab</p>
     </header>
 
     <main class="layout">
-      <section class="panel">
-        <label class="field">
-          <span>Sample story</span>
-          <select id="sampleSelect"></select>
-        </label>
-
-        <label class="field">
-          <span>Story</span>
-          <textarea id="story" rows="8" placeholder="Write your story here. Put spoken dialogue in &quot;quotes&quot; to give it a second voice."></textarea>
-        </label>
-
-        <div class="row">
+      <section class="panel controls" aria-label="Video settings">
+        <!-- Story -->
+        <fieldset class="group">
+          <legend><span class="step-number">1</span> Story</legend>
+          <div class="chips" id="sampleChips" role="group" aria-label="Sample stories"></div>
           <label class="field">
-            <span>Narrator voice</span>
-            <select id="voiceNarrator"></select>
+            <span class="visually-hidden">Your story</span>
+            <textarea id="story" rows="9" placeholder="Write your story here. Put spoken dialogue in &quot;quotes&quot; to give it a second voice."></textarea>
+          </label>
+          <div class="meta-row">
+            <span id="wordCount">0 words</span>
+            <span id="readTime"></span>
+            <span class="meta-hint">Tip: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to create</span>
+          </div>
+        </fieldset>
+
+        <!-- Voices -->
+        <fieldset class="group">
+          <legend><span class="step-number">2</span> Voices</legend>
+          <div class="row">
+            <label class="field">
+              <span>Narrator voice</span>
+              <select id="voiceNarrator"></select>
+            </label>
+            <label class="field">
+              <span>Dialogue voice</span>
+              <select id="dialogueMode">
+                <option value="none">None (single voice)</option>
+                <option value="auto" selected>Auto (opposite gender)</option>
+                <option value="same">Same voice, styled</option>
+                <option value="custom">Custom voice&hellip;</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" id="voiceDialogueWrap" hidden>
+            <span>Custom dialogue voice</span>
+            <select id="voiceDialogue"></select>
           </label>
           <label class="field">
-            <span>Dialogue voice</span>
-            <select id="dialogueMode">
-              <option value="none">None (single voice)</option>
-              <option value="auto" selected>Auto (opposite gender)</option>
-              <option value="same">Same voice, styled</option>
-              <option value="custom">Custom voice…</option>
-            </select>
+            <span class="field-label-row">Narrator speed <em id="speedVal">0%</em></span>
+            <input id="speed" type="range" min="-50" max="50" step="5" value="0" />
           </label>
-        </div>
-        <select id="voiceDialogue" style="display:none; margin-top:-8px;"></select>
+          <p class="hint left">Quoted text is spoken by the dialogue voice, with a natural pause before it.</p>
+        </fieldset>
 
-        <div class="row">
+        <!-- Captions -->
+        <fieldset class="group">
+          <legend><span class="step-number">3</span> Captions</legend>
+          <div class="style-grid" id="captionStyles" role="group" aria-label="Caption style">
+            <button type="button" class="style-chip is-selected" data-style="classic" aria-pressed="true"><span class="cap-preview cap-classic">Bold words</span><span class="cap-name">Classic</span></button>
+            <button type="button" class="style-chip" data-style="yellow" aria-pressed="false"><span class="cap-preview cap-yellow">Bold words</span><span class="cap-name">Yellow Pop</span></button>
+            <button type="button" class="style-chip" data-style="boxed" aria-pressed="false"><span class="cap-preview cap-boxed">Bold words</span><span class="cap-name">Boxed</span></button>
+            <button type="button" class="style-chip" data-style="karaoke" aria-pressed="false"><span class="cap-preview cap-karaoke">Bold <mark>words</mark></span><span class="cap-name">Karaoke</span></button>
+          </div>
+          <label class="check">
+            <input id="uppercase" type="checkbox" />
+            <span>Uppercase captions</span>
+          </label>
+        </fieldset>
+
+        <!-- Background -->
+        <fieldset class="group">
+          <legend><span class="step-number">4</span> Background</legend>
+          <div class="theme-grid" id="bgThemes" role="group" aria-label="Background theme">
+            <button type="button" class="theme-chip is-selected" data-theme="nebula" aria-pressed="true"><span class="theme-sw theme-nebula"></span>Nebula</button>
+            <button type="button" class="theme-chip" data-theme="sunset" aria-pressed="false"><span class="theme-sw theme-sunset"></span>Sunset</button>
+            <button type="button" class="theme-chip" data-theme="ocean" aria-pressed="false"><span class="theme-sw theme-ocean"></span>Ocean</button>
+            <button type="button" class="theme-chip" data-theme="forest" aria-pressed="false"><span class="theme-sw theme-forest"></span>Forest</button>
+            <button type="button" class="theme-chip" data-theme="cyberpunk" aria-pressed="false"><span class="theme-sw theme-cyberpunk"></span>Cyberpunk</button>
+            <button type="button" class="theme-chip" data-theme="noir" aria-pressed="false"><span class="theme-sw theme-noir"></span>Noir</button>
+            <button type="button" class="theme-chip" data-theme="paper" aria-pressed="false"><span class="theme-sw theme-paper"></span>Paper</button>
+          </div>
+          <label class="dropzone" id="dropzone">
+            <span class="dropzone-title">Upload your own clip</span>
+            <span class="dropzone-sub" id="bgFileName">Gameplay or any video — it fills the 9:16 frame</span>
+            <input id="bgFile" type="file" accept="video/*" />
+          </label>
           <label class="field">
-            <span>Caption style</span>
-            <select id="captionStyle">
-              <option value="classic">Classic (white)</option>
-              <option value="yellow">Yellow Pop</option>
-              <option value="boxed">Boxed</option>
-              <option value="karaoke">Karaoke</option>
-            </select>
+            <span>&hellip;or use a video URL</span>
+            <input id="bgUrl" type="url" placeholder="https://example.com/clip.mp4" />
           </label>
-          <label class="field">
-            <span>Speed <em id="speedVal">0%</em></span>
-            <input id="speed" type="range" min="-50" max="50" value="0" />
-          </label>
-        </div>
-
-        <label class="field">
-          <span>Background theme</span>
-          <select id="bgTheme">
-            <option value="nebula">Nebula</option>
-            <option value="sunset">Sunset</option>
-            <option value="ocean">Ocean</option>
-            <option value="forest">Forest</option>
-            <option value="cyberpunk">Cyberpunk</option>
-            <option value="noir">Noir</option>
-            <option value="paper">Paper</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>Upload your own clip (gameplay, etc.)</span>
-          <input id="bgFile" type="file" accept="video/*" />
-        </label>
-
-        <label class="field">
-          <span>…or use a video URL</span>
-          <input id="bgUrl" type="url" placeholder="https://example.com/clip.mp4" />
-        </label>
-
-        <label class="check">
-          <input id="uppercase" type="checkbox" /> Uppercase captions
-        </label>
+          <p class="hint left">A custom clip or URL takes priority over the theme above. If it cannot load, StoryForge falls back to the generated backdrop.</p>
+        </fieldset>
 
         <div class="actions">
-          <button id="createBtn" class="primary">Create video</button>
-          <button id="stopBtn" disabled>Stop</button>
+          <button id="createBtn" class="primary" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg>
+            Create video
+          </button>
+          <button id="stopBtn" type="button" disabled>Stop</button>
         </div>
 
-        <p id="progress" class="progress">Ready.</p>
+        <div class="progress-wrap" aria-live="polite">
+          <ol class="pipeline" id="pipeline">
+            <li data-step="script">Script</li>
+            <li data-step="voice">Voice</li>
+            <li data-step="background">Background</li>
+            <li data-step="render">Render</li>
+            <li data-step="done">Done</li>
+          </ol>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+          <p id="progress" class="progress">Ready. Pick a sample or write your story to begin.</p>
+        </div>
+
+        <div id="errorBox" class="error-box" role="alert" hidden></div>
       </section>
 
-      <section class="preview">
-        <video id="video" controls playsinline style="display:none"></video>
-        <a id="downloadLink" class="download" style="display:none"></a>
-        <p class="hint">Tip: quotes in your story become dialogue spoken by the second voice. Pauses are added after commas, sentences, and paragraphs.</p>
+      <section class="preview" aria-label="Preview">
+        <div class="phone" id="phone">
+          <div class="empty-state" id="emptyState">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg>
+            <p class="empty-title">Your video preview appears here</p>
+            <p class="empty-sub">A narrated 9:16 clip with word-by-word captions, ready to download and post.</p>
+          </div>
+          <div class="render-state" id="renderState" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Rendering your video&hellip;</p>
+          </div>
+          <video id="video" controls playsinline hidden></video>
+        </div>
+        <div class="preview-actions">
+          <a id="downloadLink" class="download" hidden></a>
+          <span id="fileMeta" class="file-meta"></span>
+        </div>
+        <div class="tips">
+          <p class="tips-title">How it works</p>
+          <ul>
+            <li>Quotes in your story become dialogue in a second voice.</li>
+            <li>Pauses are added after commas, sentences, and paragraphs.</li>
+            <li>Rendering happens on a canvas in this tab — nothing is uploaded.</li>
+          </ul>
+        </div>
       </section>
     </main>
+
+    <footer class="footer">
+      <p>StoryForge runs in your browser. Speech is synthesised in-page in Microsoft Edge; in other browsers, run the optional local server in <code>server/</code> and it will be used automatically.</p>
+    </footer>
 
     <script type="module" src="assets/app.js"></script>
   </body>
