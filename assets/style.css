@@ -283,7 +283,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .tips ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
 
 .footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 28px; }
-.footer p { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.footer p { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+.footer a { color: var(--accent); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {
