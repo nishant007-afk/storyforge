@@ -128,7 +128,7 @@ html, body {
 .group {
   border: 0;
   margin: 0;
-  padding: 20px 22px;
+  padding: 16px 22px 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -147,8 +147,8 @@ html, body {
      headings instead of text struck through by the divider. */
   width: 100%;
   border-bottom: 1px solid var(--border);
-  padding: 0 0 10px;
-  margin-bottom: 6px;
+  padding: 0 0 8px;
+  margin-bottom: 2px;
 }
 .step-number {
   font-family: var(--mono);
