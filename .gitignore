@@ -4,3 +4,5 @@ public/
 server-err.log
 server.log
 _test.mjs
+
+.wrangler/
