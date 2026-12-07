@@ -143,10 +143,11 @@ html, body {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--text);
-  /* Tight heading: number + label only, controls follow 10px below via the
-     group gap. No rule under the heading and no extra heading margins. */
+  /* Tight heading: number + label only. The -8px bottom margin pulls the
+     first control up so the measured heading-to-control gap is ~8px
+     (was ~16px), without tightening spacing elsewhere. */
   padding: 0;
-  margin: 0;
+  margin: 0 0 -8px;
 }
 .step-number {
   font-family: var(--mono);
