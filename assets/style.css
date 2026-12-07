@@ -128,13 +128,17 @@ html, body {
 .group {
   border: 0;
   margin: 0;
-  padding: 12px 22px 18px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.group + .group { border-top: 0; }
-.group legend {
+/* Section headings are plain h2s inside role=group divs: fieldset legends
+   float at the border edge in Chrome (ignoring padding/margin), which left
+   the first heading crowding the panel's top border. With a normal heading
+   the group padding applies as expected. -6px bottom margin keeps the
+   first control ~8px under the label. */
+.group-title {
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -143,11 +147,8 @@ html, body {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--text);
-  /* Tight heading: number + label only. The -12px bottom margin cancels the
-     group gap below the heading, so controls sit ~4px under the label
-     (measured); spacing elsewhere is unchanged. */
   padding: 0;
-  margin: 0 0 -12px;
+  margin: 0 0 -6px;
 }
 .step-number {
   font-family: var(--mono);
