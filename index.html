@@ -11,22 +11,28 @@
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor"/></svg>
-        </span>
         <div>
           <h1>StoryForge</h1>
           <p>Turn a story into a narrated, captioned 9:16 video — fully in your browser.</p>
         </div>
       </div>
-      <p class="topbar-badge">In-browser &middot; No sign-up &middot; Your story never leaves this tab</p>
+      <p class="topbar-badge">No sign-up &middot; Your story never leaves this tab</p>
     </header>
+
+    <div class="notice" id="browserNotice" hidden>
+      <p><strong>Voice generation needs Microsoft Edge on this hosted page.</strong>
+      The speech service only accepts the Edge browser directly. In Chrome or Firefox,
+      either open this page in Edge, or run the free local server —
+      <code>python server/edge_tts_server.py</code> — and use
+      <code>http://localhost:8000</code> instead, which works in any browser.
+      Everything else on this page already works here.</p>
+    </div>
 
     <main class="layout">
       <section class="panel controls" aria-label="Video settings">
         <!-- Story -->
         <fieldset class="group">
-          <legend><span class="step-number">1</span> Story</legend>
+          <legend><span class="step-number">01</span> Story</legend>
           <div class="chips" id="sampleChips" role="group" aria-label="Sample stories"></div>
           <label class="field">
             <span class="visually-hidden">Your story</span>
@@ -41,7 +47,7 @@
 
         <!-- Voices -->
         <fieldset class="group">
-          <legend><span class="step-number">2</span> Voices</legend>
+          <legend><span class="step-number">02</span> Voices</legend>
           <div class="row">
             <label class="field">
               <span>Narrator voice</span>
@@ -70,7 +76,7 @@
 
         <!-- Captions -->
         <fieldset class="group">
-          <legend><span class="step-number">3</span> Captions</legend>
+          <legend><span class="step-number">03</span> Captions</legend>
           <div class="style-grid" id="captionStyles" role="group" aria-label="Caption style">
             <button type="button" class="style-chip is-selected" data-style="classic" aria-pressed="true"><span class="cap-preview cap-classic">Bold words</span><span class="cap-name">Classic</span></button>
             <button type="button" class="style-chip" data-style="yellow" aria-pressed="false"><span class="cap-preview cap-yellow">Bold words</span><span class="cap-name">Yellow Pop</span></button>
@@ -85,7 +91,7 @@
 
         <!-- Background -->
         <fieldset class="group">
-          <legend><span class="step-number">4</span> Background</legend>
+          <legend><span class="step-number">04</span> Background</legend>
           <div class="theme-grid" id="bgThemes" role="group" aria-label="Background theme">
             <button type="button" class="theme-chip is-selected" data-theme="nebula" aria-pressed="true"><span class="theme-sw theme-nebula"></span>Nebula</button>
             <button type="button" class="theme-chip" data-theme="sunset" aria-pressed="false"><span class="theme-sw theme-sunset"></span>Sunset</button>

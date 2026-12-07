@@ -24,6 +24,8 @@ python server/edge_tts_server.py
 
 Then open http://localhost:8000 in any modern browser. To just serve the static files (Edge only), any static server works, e.g. `npx serve .`.
 
+Prefer a hosted proxy you own? `worker/tts-worker.js` is the same `/api/tts` contract as a single-file Cloudflare Worker. Deploy it free with `npx wrangler login && npx wrangler deploy`, then set `WORKER_TTS_URL` in `assets/tts.js` to your `*.workers.dev` URL — the hosted page will then work in any browser.
+
 ## Notes
 
 - Rendering uses `MediaRecorder` and canvas capture, so use a recent desktop-class browser.

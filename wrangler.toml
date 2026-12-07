@@ -1,0 +1,6 @@
+# Optional hosted TTS proxy (see worker/tts-worker.js and README).
+# Deploy with: npx wrangler login && npx wrangler deploy
+name = "storyforge-tts"
+main = "worker/tts-worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true

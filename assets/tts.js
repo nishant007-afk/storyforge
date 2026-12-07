@@ -327,8 +327,13 @@ function b64ToBytes(b64) {
 // Fallback for browsers the voice service rejects (it requires an Edge
 // user agent): POST the same segments to the optional local proxy server
 // (server/edge_tts_server.py), which uses the maintained edge-tts package.
+// Optional deployed proxy endpoint (see worker/tts-worker.js). Set this to
+// your Worker URL, e.g. "https://storyforge-tts.<subdomain>.workers.dev", to
+// make the hosted page work in any browser. Empty = local proxy only.
+const WORKER_TTS_URL = "";
+
 async function synthesizeViaProxy(segments) {
-  const bases = ["http://localhost:8000", "http://127.0.0.1:8000"];
+  const bases = [WORKER_TTS_URL, "http://localhost:8000", "http://127.0.0.1:8000"].filter(Boolean);
   let lastErr = null;
   for (const base of bases) {
     try {

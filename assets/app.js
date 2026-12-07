@@ -180,7 +180,7 @@ async function create() {
       const msg = err && err.message ? err.message : String(err);
       setProgress("Something went wrong \u2014 see below.", "script");
       showError(
-        `${msg} If speech synthesis failed, your network or browser may be blocking the in-browser voice service \u2014 check your connection and try again.`
+        `${msg} On this hosted page, voice synthesis works in Microsoft Edge. In another browser, run the local server (python server/edge_tts_server.py) and open http://localhost:8000, or open this page in Edge.`
       );
     }
   } finally {
@@ -291,6 +291,14 @@ function init() {
     currentCancel.cancelled = true;
     setProgress("Cancelling\u2026");
   });
+
+  // The hosted page can only synthesise speech directly in Microsoft Edge
+  // (the service requires an Edge user agent). Say so up front instead of
+  // failing mysteriously on Create. Pages served by the local proxy server
+  // (localhost) work in any browser, so no notice there.
+  const isEdge = /\bEdg(A|iOS)?\//.test(navigator.userAgent || "");
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  if (!isEdge && !isLocal) $("browserNotice").hidden = false;
 
   updateStoryMeta();
   document.body.dataset.ready = "true";
