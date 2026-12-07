@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="StoryForge turns a story into a narrated, captioned 9:16 video — fully in your browser. No uploads, no sign-up." />
-    <title>StoryForge — AI Story Video Studio</title>
+    <meta name="description" content="StoryForge turns a story into a narrated, captioned 9:16 video, fully in your browser. No uploads, no sign-up." />
+    <title>StoryForge: AI Story Video Studio</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236c8cff'/%3E%3Cpath d='M8 5.5v13l11-6.5z' fill='white'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="assets/style.css?v=20261207-spacing8" />
+    <link rel="stylesheet" href="assets/style.css?v=20261207-spacing9" />
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
         <div>
           <h1>StoryForge</h1>
-          <p>Turn a story into a narrated, captioned 9:16 video — fully in your browser.</p>
+          <p>Turn a story into a narrated, captioned 9:16 video, fully in your browser.</p>
         </div>
       </div>
       <p class="topbar-badge">No sign-up &middot; Your story never leaves this tab</p>
@@ -22,8 +22,8 @@
     <div class="notice" id="browserNotice" hidden>
       <p><strong>Voice generation needs Microsoft Edge on this hosted page.</strong>
       The speech service only accepts the Edge browser directly. In Chrome or Firefox,
-      either open this page in Edge, or run the free local server —
-      <code>python server/edge_tts_server.py</code> — and use
+      either open this page in Edge, or run the free local server
+      (<code>python server/edge_tts_server.py</code>) and use
       <code>http://localhost:8000</code> instead, which works in any browser.
       Everything else on this page already works here.</p>
     </div>
@@ -103,7 +103,7 @@
           </div>
           <label class="dropzone" id="dropzone">
             <span class="dropzone-title">Upload your own clip</span>
-            <span class="dropzone-sub" id="bgFileName">Gameplay or any video — it fills the 9:16 frame</span>
+            <span class="dropzone-sub" id="bgFileName">Gameplay or any video. It fills the 9:16 frame</span>
             <input id="bgFile" type="file" accept="video/*" />
           </label>
           <label class="field">
@@ -158,14 +158,14 @@
           <ul>
             <li>Quotes in your story become dialogue in a second voice.</li>
             <li>Pauses are added after commas, sentences, and paragraphs.</li>
-            <li>Rendering happens on a canvas in this tab — nothing is uploaded.</li>
+            <li>Rendering happens on a canvas in this tab. Nothing is uploaded.</li>
           </ul>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <p>StoryForge is a free, open-source story-video maker by <a href="https://github.com/nishant007-afk">nishant007-afk</a> — <a href="https://github.com/nishant007-afk/storyforge">source code on GitHub</a>. It does not ask for any personal information, accounts, or payments, and nothing you type or upload ever leaves your device: speech, captions, and the video file are all generated locally in this tab.</p>
+      <p>StoryForge is a free, open-source story-video maker by <a href="https://github.com/nishant007-afk">nishant007-afk</a>, <a href="https://github.com/nishant007-afk/storyforge">source code on GitHub</a>. It does not ask for any personal information, accounts, or payments, and nothing you type or upload ever leaves your device: speech, captions, and the video file are all generated locally in this tab.</p>
       <p>Speech is synthesised in-page in Microsoft Edge; in other browsers, run the optional local server in <code>server/</code> and it will be used automatically.</p>
     </footer>
 

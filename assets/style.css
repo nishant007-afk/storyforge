@@ -1,5 +1,5 @@
 /*
- * StoryForge — editor-style light theme.
+ * StoryForge: editor-style light theme.
  * Flat surfaces, hairline borders, one ink-black action color, monospace
  * numbering for steps and metadata. No gradients, glows, or glass.
  */
@@ -61,7 +61,7 @@ html, body {
 }
 .topbar h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -136,8 +136,8 @@ html, body {
 /* Section headings are plain h2s inside role=group divs: fieldset legends
    float at the border edge in Chrome (ignoring padding/margin), which left
    the first heading crowding the panel's top border. With a normal heading
-   the group padding applies as expected. -6px bottom margin keeps the
-   first control ~8px under the label. */
+   the group padding applies as expected. A 2px bottom margin puts the
+   first control ~12px under the label. */
 .group-title {
   display: flex;
   align-items: baseline;
@@ -148,7 +148,7 @@ html, body {
   text-transform: uppercase;
   color: var(--text);
   padding: 0;
-  margin: 0 0 -6px;
+  margin: 0 0 2px;
 }
 .step-number {
   font-family: var(--mono);

@@ -115,7 +115,7 @@ function showVideo(blob) {
 async function create() {
   const text = $("story").value.trim();
   if (!text) {
-    showError("Write a story first \u2014 or pick a sample above to get started.");
+    showError("Write a story first, or pick a sample above to get started.");
     $("story").focus();
     return;
   }
@@ -149,7 +149,7 @@ async function create() {
     try {
       if (bg.prepare) await bg.prepare();
     } catch (e) {
-      setProgress("That background could not load \u2014 using a generated backdrop instead.", "background");
+      setProgress("That background could not load. Using a generated backdrop instead.", "background");
       bg = createBackground({ theme: selectedTheme });
       if (bg.prepare) await bg.prepare();
     }
@@ -178,7 +178,7 @@ async function create() {
       document.querySelectorAll("#pipeline li").forEach((li) => li.classList.remove("is-active", "is-done"));
     } else {
       const msg = err && err.message ? err.message : String(err);
-      setProgress("Something went wrong \u2014 see below.", "script");
+      setProgress("Something went wrong. See below.", "script");
       showError(
         `${msg} On this hosted page, voice synthesis works in Microsoft Edge. In another browser, run the local server (python server/edge_tts_server.py) and open http://localhost:8000, or open this page in Edge.`
       );
@@ -253,7 +253,7 @@ function init() {
       c.setAttribute("aria-pressed", String(on));
     });
     $("bgFile").value = "";
-    $("bgFileName").textContent = "Gameplay or any video \u2014 it fills the 9:16 frame";
+    $("bgFileName").textContent = "Gameplay or any video. It fills the 9:16 frame";
     $("bgUrl").value = "";
   });
 
@@ -261,7 +261,7 @@ function init() {
   const dropzone = $("dropzone");
   $("bgFile").addEventListener("change", () => {
     const f = $("bgFile").files && $("bgFile").files[0];
-    $("bgFileName").textContent = f ? f.name : "Gameplay or any video \u2014 it fills the 9:16 frame";
+    $("bgFileName").textContent = f ? f.name : "Gameplay or any video. It fills the 9:16 frame";
     if (f) $("bgUrl").value = "";
   });
   for (const evt of ["dragover", "dragenter"]) {
