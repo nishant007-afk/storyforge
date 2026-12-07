@@ -330,7 +330,7 @@ function b64ToBytes(b64) {
 // Optional deployed proxy endpoint (see worker/tts-worker.js). Set this to
 // your Worker URL, e.g. "https://storyforge-tts.<subdomain>.workers.dev", to
 // make the hosted page work in any browser. Empty = local proxy only.
-const WORKER_TTS_URL = "https://storyforge-tts.nishantdahal18.workers.dev";
+export const WORKER_TTS_URL = "https://storyforge-tts.nishantdahal18.workers.dev";
 
 async function synthesizeViaProxy(segments) {
   const bases = [WORKER_TTS_URL, "http://localhost:8000", "http://127.0.0.1:8000"].filter(Boolean);

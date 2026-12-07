@@ -1,5 +1,5 @@
 import { VOICES } from "./voices.js";
-import { buildScript, resolveDialogueVoice, synthesizeScript } from "./tts.js";
+import { buildScript, resolveDialogueVoice, synthesizeScript, WORKER_TTS_URL } from "./tts.js";
 import { restorePunctuation, groupWordsIntoCues } from "./captions.js";
 import { renderVideo, createBackground } from "./render.js";
 
@@ -298,7 +298,7 @@ function init() {
   // (localhost) work in any browser, so no notice there.
   const isEdge = /\bEdg(A|iOS)?\//.test(navigator.userAgent || "");
   const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  if (!isEdge && !isLocal) $("browserNotice").hidden = false;
+  if (!isEdge && !isLocal && !WORKER_TTS_URL) $("browserNotice").hidden = false;
 
   updateStoryMeta();
   document.body.dataset.ready = "true";
